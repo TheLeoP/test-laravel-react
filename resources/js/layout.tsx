@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { Toaster } from './components/ui/sonner';
 
 export function Layout({ children, title }: { children: React.ReactNode; title: string }) {
     const { url } = usePage();
@@ -20,6 +21,7 @@ export function Layout({ children, title }: { children: React.ReactNode; title: 
             <h1 className="mb-1 bg-blue-800 py-2 text-center text-6xl text-white">{title}</h1>
 
             <main>{children}</main>
+            <Toaster />
         </div>
     );
 }

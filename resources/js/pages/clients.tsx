@@ -2,6 +2,7 @@ import { Layout } from '@/layout';
 import { Client } from '@/types';
 import { useForm, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 export function ClientCard({ client }: { client: Client }) {
     const {
@@ -26,7 +27,22 @@ export function ClientCard({ client }: { client: Client }) {
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                put(`/clients/${client.id}`, { errorBag: errorBag, preserveScroll: true });
+                toast.promise(
+                    new Promise<void>((res, rej) => {
+                        put(`/clients/${client.id}`, {
+                            errorBag: errorBag,
+                            preserveScroll: true,
+                            onSuccess: () => res(),
+                            onError: () => rej(),
+                            onCancel: () => rej(),
+                        });
+                    }),
+                    {
+                        loading: 'Cargando...',
+                        success: `El cliente ${data.name} ha sido actualizado.`,
+                        error: `Ha ocurrido un error actualizando el cliente ${data.name}.`,
+                    },
+                );
             }}
             className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4"
         >
@@ -97,7 +113,22 @@ export function ClientCard({ client }: { client: Client }) {
                     type="button"
                     onClick={(e) => {
                         e.preventDefault();
-                        destroy(`/clients/${client.id}`, { preserveScroll: true });
+
+                        toast.promise(
+                            new Promise<void>((res, rej) => {
+                                destroy(`/clients/${client.id}`, {
+                                    preserveScroll: true,
+                                    onSuccess: () => res(),
+                                    onError: () => rej(),
+                                    onCancel: () => rej(),
+                                });
+                            }),
+                            {
+                                loading: 'Cargando...',
+                                success: `El cliente ${data.name} ha sido eliminado.`,
+                                error: `Ha ocurrido un error eliminando el cliente ${data.name}.`,
+                            },
+                        );
                     }}
                 >
                     Borrar
@@ -122,13 +153,25 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                post('/clients/', {
-                    errorBag: 'create',
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        if (onSuccess) onSuccess();
+                toast.promise(
+                    new Promise<void>((res, rej) => {
+                        post('/clients/', {
+                            errorBag: 'create',
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                if (onSuccess) onSuccess();
+                                res();
+                            },
+                            onError: () => rej(),
+                            onCancel: () => rej(),
+                        });
+                    }),
+                    {
+                        loading: 'Cargando...',
+                        success: `El cliente ${data.name} ha sido creado.`,
+                        error: `Ha ocurrido un error creando el cliente ${data.name}.`,
                     },
-                });
+                );
             }}
             className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4"
         >
