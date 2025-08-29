@@ -1,7 +1,7 @@
 import { Layout } from '@/layout';
 import { Client } from '@/types';
-import { useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useForm, usePage } from '@inertiajs/react';
+import { useRef, useState } from 'react';
 
 export function ClientCard({ client }: { client: Client }) {
     const {
@@ -14,40 +14,62 @@ export function ClientCard({ client }: { client: Client }) {
         email: client.email,
         phone: client.phone,
     });
+    const { errors } = usePage().props;
+    const nameInput = useRef<null | HTMLInputElement>(null);
+    const emailInput = useRef<null | HTMLInputElement>(null);
+    const phoneInput = useRef<null | HTMLInputElement>(null);
 
     return (
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                put(`/clients/${client.id}`);
+                put(`/clients/${client.id}`, { errorBag: 'update' });
             }}
-            className="flex h-44 w-64 flex-col space-y-1 rounded-md bg-blue-200 p-4 hover:bg-blue-300"
+            className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4 hover:bg-blue-300"
         >
-            <input
-                name="name"
-                className="rounded-sm bg-white p-1 text-xl"
-                type="text"
-                value={data.name}
-                onChange={(e) => setData('name', e.target.value)}
-            />
-            <input
-                name="email"
-                className="rounded-sm bg-white p-1"
-                type="text"
-                value={data.email}
-                onChange={(e) => setData('email', e.target.value)}
-            />
-            <input
-                name="phone"
-                className="rounded-sm bg-white p-1"
-                type="text"
-                value={data.phone}
-                onChange={(e) => setData('phone', e.target.value)}
-            />
+            <label className="flex">
+                <div className="w-1/4">Nombre</div>
+                <input
+                    ref={nameInput}
+                    required
+                    name="name"
+                    className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
+                    type="text"
+                    value={data.name}
+                    onChange={(e) => setData('name', e.target.value)}
+                />
+            </label>
+            <div className="h-8 text-sm leading-none">{errors?.create?.name ?? nameInput.current?.validationMessage ?? ''}</div>
+
+            <label className="flex">
+                <div className="w-1/4">Email</div>
+                <input
+                    ref={emailInput}
+                    name="email"
+                    className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
+                    type="email"
+                    value={data.email}
+                    onChange={(e) => setData('email', e.target.value)}
+                />
+            </label>
+            <div className="h-8 text-sm leading-none">{errors?.create?.email ?? emailInput.current?.validationMessage ?? ''}</div>
+
+            <label className="flex">
+                <div className="w-1/4">Teléfono</div>
+                <input
+                    ref={phoneInput}
+                    name="phone"
+                    className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
+                    type="text"
+                    value={data.phone}
+                    onChange={(e) => setData('phone', e.target.value)}
+                />
+            </label>
+            <div className="h-8 text-sm leading-none">{errors?.create?.phone ?? phoneInput.current?.validationMessage ?? ''}</div>
 
             <div className="flex space-x-1">
                 <button
-                    className="w-1/2 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
+                    className="w-1/2 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
                     disabled={data.name === client.name && data.phone === client.phone && data.email === client.email}
                     type="submit"
                 >
@@ -68,58 +90,84 @@ export function ClientCard({ client }: { client: Client }) {
     );
 }
 
-export function NewClientCard({ onClick }: { onClick?: () => void }) {
+export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
     const { data, setData, post, reset } = useForm({
         name: '',
         email: '',
         phone: '',
     });
+    const { errors } = usePage().props;
+    const nameInput = useRef<null | HTMLInputElement>(null);
+    const emailInput = useRef<null | HTMLInputElement>(null);
+    const phoneInput = useRef<null | HTMLInputElement>(null);
 
     return (
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                post('/clients/');
-                if (onClick) onClick();
+                post('/clients/', {
+                    errorBag: 'create',
+                    onSuccess: () => {
+                        if (onSuccess) onSuccess();
+                    },
+                });
             }}
-            className="flex h-44 w-64 flex-col space-y-1 rounded-md bg-blue-200 p-4 hover:bg-blue-300"
+            className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4 hover:bg-blue-300"
         >
-            <input
-                name="name"
-                className="rounded-sm bg-white p-1 text-xl"
-                type="text"
-                value={data.name}
-                onChange={(e) => setData('name', e.target.value)}
-            />
-            <input
-                name="email"
-                className="rounded-sm bg-white p-1"
-                type="text"
-                value={data.email}
-                onChange={(e) => setData('email', e.target.value)}
-            />
-            <input
-                name="phone"
-                className="rounded-sm bg-white p-1"
-                type="text"
-                value={data.phone}
-                onChange={(e) => setData('phone', e.target.value)}
-            />
+            <label className="flex">
+                <div className="w-1/4">Nombre</div>
+                <input
+                    ref={nameInput}
+                    required
+                    name="name"
+                    className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
+                    type="text"
+                    value={data.name}
+                    onChange={(e) => setData('name', e.target.value)}
+                />
+            </label>
+            <div className="h-8 text-sm leading-none">{errors?.create?.name ?? nameInput.current?.validationMessage ?? ''}</div>
+
+            <label className="flex">
+                <div className="w-1/4">Email</div>
+                <input
+                    ref={emailInput}
+                    name="email"
+                    className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
+                    type="email"
+                    value={data.email}
+                    onChange={(e) => setData('email', e.target.value)}
+                />
+            </label>
+            <div className="h-8 text-sm leading-none">{errors?.create?.email ?? emailInput.current?.validationMessage ?? ''}</div>
+
+            <label className="flex">
+                <div className="w-1/4">Teléfono</div>
+                <input
+                    ref={phoneInput}
+                    name="phone"
+                    className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
+                    type="text"
+                    value={data.phone}
+                    onChange={(e) => setData('phone', e.target.value)}
+                />
+            </label>
+            <div className="h-8 text-sm leading-none">{errors?.create?.phone ?? phoneInput.current?.validationMessage ?? ''}</div>
 
             <div className="flex space-x-1">
                 <button
-                    className="w-1/2 rounded-sm bg-green-100 p-1 not-disabled:cursor-pointer hover:bg-green-200 active:bg-green-300 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
+                    className="w-1/2 rounded-sm bg-green-100 p-1 not-disabled:cursor-pointer hover:bg-green-200 active:bg-green-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
                     disabled={data.name === '' && data.phone === '' && data.email === ''}
                     type="submit"
                 >
                     Crear
                 </button>
                 <button
-                    className="w-1/2 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
+                    className="w-1/2 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
                     type="button"
                     onClick={() => {
                         reset();
-                        if (onClick) onClick();
+                        if (onSuccess) onSuccess();
                     }}
                 >
                     Cancelar
@@ -135,18 +183,18 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
     return (
         <>
             <div className="mx-1 flex flex-wrap space-y-1 space-x-1">
-                <div className="flex h-44 w-64 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
-                    {!isCreatingNew ? (
+                {!isCreatingNew ? (
+                    <div className="flex h-56 w-80 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
                         <button
                             className="size-20 cursor-pointer rounded-sm bg-green-200 p-2 text-xl font-bold hover:bg-green-300 active:bg-green-400"
                             onClick={() => setIsCreatingNew(true)}
                         >
                             +
                         </button>
-                    ) : (
-                        <NewClientCard onClick={() => setIsCreatingNew(false)} />
-                    )}
-                </div>
+                    </div>
+                ) : (
+                    <NewClientCard onSuccess={() => setIsCreatingNew(false)} />
+                )}
                 {clients.map((c) => (
                     <ClientCard client={c} key={c.id} />
                 ))}

@@ -31,6 +31,11 @@ class ClientController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|unique:clients,email|email',
+        ]);
+
         $client = new Client;
         $client->name = $request->name;
         $client->email = $request->email;
@@ -64,6 +69,11 @@ class ClientController extends Controller
      */
     public function update(Request $request, string $id): void
     {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|unique:clients,email|email',
+        ]);
+
         $client = Client::query()->find($id);
         $client->name = $request->name;
         $client->email = $request->email;
