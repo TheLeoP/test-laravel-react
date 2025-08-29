@@ -271,9 +271,17 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
 
 export default function ClientsPage({ clients }: { clients: Client[] }) {
     const [isCreatingNew, setIsCreatingNew] = useState(false);
+    const [query, setQuery] = useState('');
+    const queryRegex = new RegExp(query.replaceAll(' ', '.*'), 'i');
 
     return (
         <>
+            <div className="flex flex-col justify-center">
+                <label className="mx-5 my-2 flex">
+                    Buscar
+                    <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} className="ms-2 w-full bg-white" />
+                </label>
+            </div>
             <div className="mx-1 flex flex-wrap justify-center space-y-1 space-x-1">
                 {!isCreatingNew ? (
                     <div className="flex h-56 w-80 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
@@ -288,7 +296,11 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
                     <NewClientCard onSuccess={() => setIsCreatingNew(false)} />
                 )}
                 {clients.length ? (
-                    clients.map((c) => <ClientCard client={c} key={c.id} />)
+                    clients
+                        .filter((c) => {
+                            return queryRegex.test(c.name) || queryRegex.test(c.email) || queryRegex.test(c.phone);
+                        })
+                        .map((c) => <ClientCard client={c} key={c.id} />)
                 ) : (
                     <div className="flex h-56 w-80 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
                         <p>
