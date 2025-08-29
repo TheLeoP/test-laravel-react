@@ -19,13 +19,15 @@ export function ClientCard({ client }: { client: Client }) {
     const emailInput = useRef<null | HTMLInputElement>(null);
     const phoneInput = useRef<null | HTMLInputElement>(null);
 
+    const errorBag = `update_${client.id}`;
+
     return (
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                put(`/clients/${client.id}`, { errorBag: 'update' });
+                put(`/clients/${client.id}`, { errorBag: errorBag });
             }}
-            className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4 hover:bg-blue-300"
+            className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4"
         >
             <label className="flex">
                 <div className="w-1/4">Nombre</div>
@@ -39,7 +41,7 @@ export function ClientCard({ client }: { client: Client }) {
                     onChange={(e) => setData('name', e.target.value)}
                 />
             </label>
-            <div className="h-8 text-sm leading-none">{errors?.create?.name ?? nameInput.current?.validationMessage ?? ''}</div>
+            <div className="h-8 text-sm leading-none">{errors[errorBag]?.name ?? nameInput.current?.validationMessage ?? ''}</div>
 
             <label className="flex">
                 <div className="w-1/4">Email</div>
@@ -52,7 +54,7 @@ export function ClientCard({ client }: { client: Client }) {
                     onChange={(e) => setData('email', e.target.value)}
                 />
             </label>
-            <div className="h-8 text-sm leading-none">{errors?.create?.email ?? emailInput.current?.validationMessage ?? ''}</div>
+            <div className="h-8 text-sm leading-none">{errors[errorBag]?.email ?? emailInput.current?.validationMessage ?? ''}</div>
 
             <label className="flex">
                 <div className="w-1/4">Teléfono</div>
@@ -65,12 +67,17 @@ export function ClientCard({ client }: { client: Client }) {
                     onChange={(e) => setData('phone', e.target.value)}
                 />
             </label>
-            <div className="h-8 text-sm leading-none">{errors?.create?.phone ?? phoneInput.current?.validationMessage ?? ''}</div>
+            <div className="h-8 text-sm leading-none">{errors[errorBag]?.phone ?? phoneInput.current?.validationMessage ?? ''}</div>
 
             <div className="flex space-x-1">
                 <button
                     className="w-1/2 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
-                    disabled={data.name === client.name && data.phone === client.phone && data.email === client.email}
+                    disabled={
+                        !!phoneInput.current?.validationMessage ||
+                        !!emailInput.current?.validationMessage ||
+                        !!nameInput.current?.validationMessage ||
+                        (data.name === client.name && data.phone === client.phone && data.email === client.email)
+                    }
                     type="submit"
                 >
                     Guardar
@@ -112,7 +119,7 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
                     },
                 });
             }}
-            className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4 hover:bg-blue-300"
+            className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4"
         >
             <label className="flex">
                 <div className="w-1/4">Nombre</div>
@@ -157,7 +164,12 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
             <div className="flex space-x-1">
                 <button
                     className="w-1/2 rounded-sm bg-green-100 p-1 not-disabled:cursor-pointer hover:bg-green-200 active:bg-green-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
-                    disabled={data.name === '' && data.phone === '' && data.email === ''}
+                    disabled={
+                        !!phoneInput.current?.validationMessage ||
+                        !!emailInput.current?.validationMessage ||
+                        !!nameInput.current?.validationMessage ||
+                        (data.name === '' && data.phone === '' && data.email === '')
+                    }
                     type="submit"
                 >
                     Crear

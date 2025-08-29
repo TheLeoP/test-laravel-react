@@ -71,7 +71,7 @@ class ClientController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'email' => 'required|unique:clients,email|email',
+            'email' => 'required|email',
         ]);
 
         $client = Client::query()->find($id);
