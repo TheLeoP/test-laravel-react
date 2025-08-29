@@ -1,0 +1,25 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+
+export function Layout({ children, title }: { children: React.ReactNode; title: string }) {
+    const { url } = usePage();
+    return (
+        <div className="min-h-dvh w-full bg-blue-50">
+            <Head title={title}></Head>
+
+            <div className="space-x-5 bg-blue-800 py-1 ps-1 text-gray-400">
+                <Link data-active={url === '/' ? true : undefined} className="hover:underline data-active:text-white" href="/">
+                    Bienvenido
+                </Link>
+                <Link data-active={url === '/clients' ? true : undefined} className="hover:underline data-active:text-white" href="/clients">
+                    Clientes
+                </Link>
+            </div>
+
+            <hr className="text-white" />
+
+            <h1 className="mb-1 bg-blue-800 py-2 text-center text-6xl text-white">{title}</h1>
+
+            <main>{children}</main>
+        </div>
+    );
+}
