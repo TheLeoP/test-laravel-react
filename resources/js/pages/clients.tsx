@@ -9,6 +9,7 @@ export function ClientCard({ client }: { client: Client }) {
         setData,
         put,
         delete: destroy,
+        reset,
     } = useForm({
         name: client.name,
         email: client.email,
@@ -71,7 +72,7 @@ export function ClientCard({ client }: { client: Client }) {
 
             <div className="flex space-x-1">
                 <button
-                    className="w-1/2 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
+                    className="w-1/3 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
                     disabled={
                         !!phoneInput.current?.validationMessage ||
                         !!emailInput.current?.validationMessage ||
@@ -83,7 +84,16 @@ export function ClientCard({ client }: { client: Client }) {
                     Guardar
                 </button>
                 <button
-                    className="w-1/2 cursor-pointer rounded-sm bg-red-600 p-1 text-white hover:bg-red-700 active:bg-red-800"
+                    className="w-1/3 rounded-sm bg-orange-100 p-1 not-disabled:cursor-pointer hover:bg-orange-200 active:bg-orange-300 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-500"
+                    type="button"
+                    onClick={() => {
+                        reset();
+                    }}
+                >
+                    Cancelar
+                </button>
+                <button
+                    className="w-1/3 cursor-pointer rounded-sm bg-red-600 p-1 text-white hover:bg-red-700 active:bg-red-800"
                     type="button"
                     onClick={(e) => {
                         e.preventDefault();
