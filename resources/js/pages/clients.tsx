@@ -1,7 +1,7 @@
 import { Layout } from '@/layout';
 import { Client } from '@/types';
 import { useForm, usePage } from '@inertiajs/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ClientCard({ client }: { client: Client }) {
@@ -11,17 +11,28 @@ export function ClientCard({ client }: { client: Client }) {
         put,
         delete: destroy,
         reset,
+        clearErrors,
+        errors,
     } = useForm({
-        name: client.name,
-        email: client.email,
-        phone: client.phone,
+        name: client.name || '',
+        email: client.email || '',
+        phone: client.phone || '',
     });
-    const { errors } = usePage().props;
     const nameInput = useRef<null | HTMLInputElement>(null);
     const emailInput = useRef<null | HTMLInputElement>(null);
     const phoneInput = useRef<null | HTMLInputElement>(null);
 
-    const errorBag = `update_${client.id}`;
+    useEffect(() => {
+        if (errors.name) {
+            nameInput.current?.setCustomValidity(errors.name);
+        }
+        if (errors.email) {
+            emailInput.current?.setCustomValidity(errors.email);
+        }
+        if (errors.phone) {
+            phoneInput.current?.setCustomValidity(errors.phone);
+        }
+    }, [errors]);
 
     return (
         <form
@@ -30,7 +41,6 @@ export function ClientCard({ client }: { client: Client }) {
                 toast.promise(
                     new Promise<void>((res, rej) => {
                         put(`/clients/${client.id}`, {
-                            errorBag: errorBag,
                             preserveScroll: true,
                             onSuccess: () => res(),
                             onError: () => rej(),
@@ -55,10 +65,14 @@ export function ClientCard({ client }: { client: Client }) {
                     className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
                     type="text"
                     value={data.name}
-                    onChange={(e) => setData('name', e.target.value)}
+                    onChange={(e) => {
+                        setData('name', e.target.value);
+                        nameInput.current?.setCustomValidity('');
+                        clearErrors();
+                    }}
                 />
             </label>
-            <div className="h-8 text-sm leading-none">{errors[errorBag]?.name ?? nameInput.current?.validationMessage ?? ''}</div>
+            <div className="h-8 text-sm leading-none">{nameInput.current?.validationMessage || errors.name}</div>
 
             <label className="flex">
                 <div className="w-1/4">Email</div>
@@ -68,10 +82,14 @@ export function ClientCard({ client }: { client: Client }) {
                     className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
                     type="email"
                     value={data.email}
-                    onChange={(e) => setData('email', e.target.value)}
+                    onChange={(e) => {
+                        setData('email', e.target.value);
+                        emailInput.current?.setCustomValidity('');
+                        clearErrors();
+                    }}
                 />
             </label>
-            <div className="h-8 text-sm leading-none">{errors[errorBag]?.email ?? emailInput.current?.validationMessage ?? ''}</div>
+            <div className="h-8 text-sm leading-none">{emailInput.current?.validationMessage || errors.email}</div>
 
             <label className="flex">
                 <div className="w-1/4">Teléfono</div>
@@ -81,10 +99,14 @@ export function ClientCard({ client }: { client: Client }) {
                     className="w-3/4 rounded-sm border bg-white p-1 invalid:border-red-400 invalid:text-red-500 focus:outline"
                     type="text"
                     value={data.phone}
-                    onChange={(e) => setData('phone', e.target.value)}
+                    onChange={(e) => {
+                        setData('phone', e.target.value);
+                        phoneInput.current?.setCustomValidity('');
+                        clearErrors();
+                    }}
                 />
             </label>
-            <div className="h-8 text-sm leading-none">{errors[errorBag]?.phone ?? phoneInput.current?.validationMessage ?? ''}</div>
+            <div className="h-8 text-sm leading-none">{phoneInput.current?.validationMessage || errors.phone}</div>
 
             <div className="flex space-x-1">
                 <button
@@ -104,6 +126,10 @@ export function ClientCard({ client }: { client: Client }) {
                     type="button"
                     onClick={() => {
                         reset();
+                        clearErrors();
+                        nameInput.current?.setCustomValidity('');
+                        emailInput.current?.setCustomValidity('');
+                        phoneInput.current?.setCustomValidity('');
                     }}
                 >
                     Cancelar
