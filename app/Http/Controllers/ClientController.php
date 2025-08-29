@@ -69,16 +69,21 @@ class ClientController extends Controller
      */
     public function update(Request $request, string $id): void
     {
+        $client = Client::query()->find($id);
+
         $request->validate([
             'name' => 'required',
-            'email' => 'required|email',
+            'email' => [
+                'required',
+                'email',
+                \Illuminate\Validation\Rule::unique('clients', 'email')->ignore($client->id)
+            ]
         ]);
 
-        $client = Client::query()->find($id);
         $client->name = $request->name;
         $client->email = $request->email;
         $client->phone = $request->phone;
-        $client->save();
+        $client->update();
     }
 
     /**
