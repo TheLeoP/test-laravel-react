@@ -18,7 +18,7 @@ export function Layout({ children, title }: { children: React.ReactNode; title: 
 
             <hr className="text-white" />
 
-            <h1 className="mb-1 bg-blue-800 py-2 text-center text-6xl text-white">{title}</h1>
+            <h1 className="mb-1 bg-blue-800 py-2 text-center text-4xl text-white md:text-6xl">{title}</h1>
 
             <main>{children}</main>
             <Toaster />

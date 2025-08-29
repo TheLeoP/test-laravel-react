@@ -274,7 +274,7 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
 
     return (
         <>
-            <div className="mx-1 flex flex-wrap space-y-1 space-x-1">
+            <div className="mx-1 flex flex-wrap justify-center space-y-1 space-x-1">
                 {!isCreatingNew ? (
                     <div className="flex h-56 w-80 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
                         <button
