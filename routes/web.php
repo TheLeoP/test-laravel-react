@@ -8,4 +8,4 @@ Route::get('/', function () {
     return Inertia::render('home');
 })->name('home');
 
-Route::resource('clients', ClientController::class);
+Route::resource('clients', ClientController::class)->only(['index', 'store', 'update', 'destroy']);
