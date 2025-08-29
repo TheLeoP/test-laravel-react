@@ -4,7 +4,7 @@ import { useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-export function ClientCard({ client }: { client: Client }) {
+export function ClientCard({ client, currentPage }: { client: Client; currentPage: number }) {
     const {
         data,
         setData,
@@ -40,7 +40,7 @@ export function ClientCard({ client }: { client: Client }) {
                 e.preventDefault();
                 toast.promise(
                     new Promise<void>((res, rej) => {
-                        put(`/clients/${client.id}`, {
+                        put(`/clients/${client.id}?page=${currentPage}`, {
                             preserveScroll: true,
                             onSuccess: () => res(),
                             onError: () => rej(),
@@ -164,7 +164,7 @@ export function ClientCard({ client }: { client: Client }) {
     );
 }
 
-export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
+export function NewClientCard({ onSuccess, currentPage }: { onSuccess?: () => void; currentPage: number }) {
     const { data, setData, post, reset } = useForm({
         name: '',
         email: '',
@@ -181,7 +181,7 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
                 e.preventDefault();
                 toast.promise(
                     new Promise<void>((res, rej) => {
-                        post('/clients/', {
+                        post(`/clients?page=${currentPage}`, {
                             errorBag: 'create',
                             preserveScroll: true,
                             onSuccess: () => {
@@ -269,10 +269,34 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
     );
 }
 
-export default function ClientsPage({ clients }: { clients: Client[] }) {
+export default function ClientsPage({
+    clientsPaginated,
+}: {
+    clientsPaginated: {
+        current_page: number;
+        data: Client[];
+        first_page_url: string;
+        last_page_url: string;
+        prev_page_url: string | null;
+        first_page: number;
+        last_page: number;
+        path: string;
+        per_page: number;
+        from: number;
+        to: number;
+        total: number;
+        links: {
+            active: boolean;
+            label: string;
+            page: string | null;
+            url: string | null;
+        }[];
+    };
+}) {
     const [isCreatingNew, setIsCreatingNew] = useState(false);
     const [query, setQuery] = useState('');
     const queryRegex = new RegExp(query.replaceAll(' ', '.*'), 'i');
+    const clients = clientsPaginated.data;
 
     return (
         <>
@@ -281,6 +305,9 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
                     Buscar
                     <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} className="ms-2 w-full bg-white" />
                 </label>
+                <div className="text-center">
+                    Resultados [{clientsPaginated.from} - {clientsPaginated.to}] / {clientsPaginated.total}
+                </div>
             </div>
             <div className="mx-1 flex flex-wrap justify-center space-y-1 space-x-1">
                 {!isCreatingNew ? (
@@ -293,14 +320,14 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
                         </button>
                     </div>
                 ) : (
-                    <NewClientCard onSuccess={() => setIsCreatingNew(false)} />
+                    <NewClientCard onSuccess={() => setIsCreatingNew(false)} currentPage={clientsPaginated.current_page} />
                 )}
                 {clients.length ? (
                     clients
                         .filter((c) => {
                             return queryRegex.test(c.name) || queryRegex.test(c.email) || queryRegex.test(c.phone);
                         })
-                        .map((c) => <ClientCard client={c} key={c.id} />)
+                        .map((c) => <ClientCard client={c} key={c.id} currentPage={clientsPaginated.current_page} />)
                 ) : (
                     <div className="flex h-56 w-80 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
                         <p>
@@ -309,6 +336,19 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
                         </p>
                     </div>
                 )}
+            </div>
+            <div className="flex justify-center space-x-1 bg-blue-800 text-xl text-gray-400">
+                {clientsPaginated.links
+                    .filter((link) => link.url)
+                    .map((link, i) => (
+                        <a
+                            key={i}
+                            data-active={link.active ? true : undefined}
+                            className="hover:underline data-active:text-white"
+                            href={link.url as string}
+                            dangerouslySetInnerHTML={{ __html: link.label }}
+                        ></a>
+                    ))}
             </div>
         </>
     );

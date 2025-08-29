@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -12,7 +13,7 @@ class ClientController extends Controller
 {
     public function index(): Response
     {
-        return Inertia::render('clients', ['clients' => Client::all()]);
+        return Inertia::render('clients', ['clientsPaginated' => DB::table('clients')->paginate(25)]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -28,7 +29,8 @@ class ClientController extends Controller
         $client->phone = $request->phone;
         $client->save();
 
-        return redirect('clients/');
+        $page = $request->query('page', 1);
+        return redirect("clients?page=$page");
     }
 
     /**
@@ -52,7 +54,8 @@ class ClientController extends Controller
         $client->phone = $request->phone;
         $client->update();
 
-        return redirect('clients/');
+        $page = $request->query('page', 1);
+        return redirect("clients?page=$page");
     }
 
     /**

@@ -11,7 +11,7 @@ export function Layout({ children, title }: { children: React.ReactNode; title: 
                 <Link data-active={url === '/' ? true : undefined} className="hover:underline data-active:text-white" href="/">
                     Bienvenido
                 </Link>
-                <Link data-active={url === '/clients' ? true : undefined} className="hover:underline data-active:text-white" href="/clients">
+                <Link data-active={url.startsWith('/clients') ? true : undefined} className="hover:underline data-active:text-white" href="/clients">
                     Clientes
                 </Link>
             </div>

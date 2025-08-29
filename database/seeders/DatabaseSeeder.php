@@ -18,6 +18,6 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
-        Client::factory(10)->create();
+        Client::factory(100)->create();
     }
 }
