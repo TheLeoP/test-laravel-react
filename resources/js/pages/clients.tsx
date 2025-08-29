@@ -26,7 +26,7 @@ export function ClientCard({ client }: { client: Client }) {
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                put(`/clients/${client.id}`, { errorBag: errorBag });
+                put(`/clients/${client.id}`, { errorBag: errorBag, preserveScroll: true });
             }}
             className="flex h-56 w-80 flex-col space-y-1 rounded-md bg-blue-200 p-4"
         >
@@ -97,7 +97,7 @@ export function ClientCard({ client }: { client: Client }) {
                     type="button"
                     onClick={(e) => {
                         e.preventDefault();
-                        destroy(`/clients/${client.id}`);
+                        destroy(`/clients/${client.id}`, { preserveScroll: true });
                     }}
                 >
                     Borrar
@@ -124,6 +124,7 @@ export function NewClientCard({ onSuccess }: { onSuccess?: () => void }) {
                 e.preventDefault();
                 post('/clients/', {
                     errorBag: 'create',
+                    preserveScroll: true,
                     onSuccess: () => {
                         if (onSuccess) onSuccess();
                     },
@@ -217,9 +218,16 @@ export default function ClientsPage({ clients }: { clients: Client[] }) {
                 ) : (
                     <NewClientCard onSuccess={() => setIsCreatingNew(false)} />
                 )}
-                {clients.map((c) => (
-                    <ClientCard client={c} key={c.id} />
-                ))}
+                {clients.length ? (
+                    clients.map((c) => <ClientCard client={c} key={c.id} />)
+                ) : (
+                    <div className="flex h-56 w-80 items-center justify-center space-y-1 rounded-md bg-blue-200 p-4">
+                        <p>
+                            Actualmente, no hay ningún cliente registrado. Puede registrar nuevos clientes con el botón{' '}
+                            <span className="bg-green-200">"+"</span> en esta página.
+                        </p>
+                    </div>
+                )}
             </div>
         </>
     );
